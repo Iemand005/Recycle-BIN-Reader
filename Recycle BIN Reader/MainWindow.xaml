@@ -1,0 +1,125 @@
+﻿<Window x:Class="RecycleBINReader.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:RecycleBINReader"
+        Title="Recycle BIN Reader" Height="512" Width="525" Loaded="Window_Loaded" Background="LightGray">
+    <Window.Resources>
+        <ContextMenu x:Key="contextMenu" Name="contetMenu">
+            <MenuItem Header="Copy Path"
+                      Click="MenuItem_Click"
+                      CommandParameter="{Binding RelativeSource={RelativeSource Self}, Path=Parent}"/>
+            <MenuItem Header="Edit"
+                      CommandParameter="{Binding RelativeSource={RelativeSource Self}, Path=Parent}" />
+            <MenuItem Header="Delete"
+                      CommandParameter="{Binding RelativeSource={RelativeSource Self}, Path=Parent}"/>
+        </ContextMenu>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="6"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid Margin="12,12,12,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <ComboBox Name="driveLetterComboBox" SelectedIndex="0" Margin="6" >
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition/>
+                                <ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <Image Source="{Binding Icon}" Width="16" Height="16"></Image>
+                            <TextBlock Text="{Binding Name}" Grid.Column="1" Margin="5,0,5,0"></TextBlock>
+                            <TextBlock Text="{Binding Letter, StringFormat=({0}:)}" Grid.Column="2"></TextBlock>
+                        </Grid>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Grid.Column="1" Content="Scan" HorizontalAlignment="Left" Name="button1" Width="75" Click="Scan" Margin="0,6" Height="22" />
+            <Button Grid.Column="2" Content="Open" HorizontalAlignment="Left" Name="button2" Click="OpenDirectory" Width="55" Margin="6" Height="22" />
+            <CheckBox Content="Hide empty" Grid.Column="3" Height="16" HorizontalAlignment="Stretch" Margin="0,9,0,9"  Name="checkBox1" VerticalAlignment="Center" Checked="checkBox1_Checked" />
+            <ProgressBar Grid.Column="4" Height="22" Name="scanProgress" Margin="6"></ProgressBar>
+        </Grid>
+        <ListView Grid.Row="1" Name="recyclerList" Margin="12,0" MouseDoubleClick="recyclerList_MouseDoubleClick">
+            <ListView.View>
+                <GridView >
+                    <GridViewColumn Header="Name" DisplayMemberBinding="{Binding AccountName}"></GridViewColumn>
+                    <GridViewColumn Header="Path" DisplayMemberBinding="{Binding RecyclerPath}"></GridViewColumn>
+                    <GridViewColumn Header="Profile Path" DisplayMemberBinding="{Binding ProfilePath}"></GridViewColumn>
+                    <GridViewColumn Header="Readable" DisplayMemberBinding="{Binding Path=Info.IsReadable}"></GridViewColumn>
+                    <GridViewColumn Header="Header Count" DisplayMemberBinding="{Binding Path=Info.InfoFileCount}"></GridViewColumn>
+                    <GridViewColumn Header="Data Count" DisplayMemberBinding="{Binding Path=Info.RecycledFileCount}"></GridViewColumn>
+                    <GridViewColumn Header="Directory Count" DisplayMemberBinding="{Binding Path=Info.DirectoryCount}"></GridViewColumn>
+                </GridView>
+            </ListView.View>
+        </ListView>
+        <GridSplitter Grid.Row="2" HorizontalAlignment="Stretch" VerticalAlignment="Top" Height="6" ResizeDirection="Rows" Margin="12,0" Grid.RowSpan="2" />
+        <ListView Grid.Row="3" Name="fileList" Margin="12,0,12,12" SelectionChanged="fileList_SelectionChanged">
+            <ListView.Resources>
+                <Style TargetType="{x:Type GridViewColumnHeader}">
+                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                </Style>
+            </ListView.Resources>
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="Name" >
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0, 0, 5, 0"></Image>
+                                    <TextBlock ><!--Text="{Binding OriginalName}"-->
+                                        <TextBlock.Style>
+                                            <Style TargetType="{x:Type TextBlock}" >
+                                                <Setter Property="Text" Value="{Binding OriginalName}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Path=OriginalName.Length, FallbackValue=0, TargetNullValue=0}" Value="0">
+                                                        <Setter Property="Text" Value="&lt;unknown&gt;"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Current Path" DisplayMemberBinding="{Binding RecycledFullName}"></GridViewColumn>
+                    <GridViewColumn Header="Deleted Date" DisplayMemberBinding="{Binding Date, StringFormat=d}"></GridViewColumn>
+                    <GridViewColumn Header="Expected Size" DisplayMemberBinding="{Binding Size}"></GridViewColumn>
+                    <GridViewColumn Header="Allocated" DisplayMemberBinding="{Binding SizeOnDisk}">
+                        <GridViewColumn.HeaderContainerStyle>
+                            <Style TargetType="{x:Type GridViewColumnHeader}">
+                                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                            </Style>
+                        </GridViewColumn.HeaderContainerStyle>
+                        <GridViewColumn.CellTemplate>
+                            <DataTemplate></DataTemplate>
+                        </GridViewColumn.CellTemplate>
+                    </GridViewColumn>
+                    <GridViewColumn Header="Info Present" DisplayMemberBinding="{Binding IsInfoPresent}"></GridViewColumn>
+                    <GridViewColumn Header="Data Present" DisplayMemberBinding="{Binding IsDataPresent}"></GridViewColumn>
+                    <GridViewColumn Header="Visible In Explorer" DisplayMemberBinding="{Binding VisibleInRecycleBin}"></GridViewColumn>
+                    <GridViewColumn Header="Directory" DisplayMemberBinding="{Binding IsDirectory}"></GridViewColumn>
+                </GridView>
+            </ListView.View>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="Background" Value="Orange"/>
+                    <!--<Setter Property="Background" Value="Red"></Setter>-->
+                </Style>
+            </ListView.ItemContainerStyle>
+        </ListView>
+    </Grid>
+</Window>
